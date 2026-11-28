@@ -31,19 +31,19 @@ if (isBanned) {
 }
 
 //  5 attempts per minute
-const allowed = await rateLimit(ip, 5, 60);
+// const allowed = await rateLimit(ip, 5, 60);
 
-if (!allowed) {
-  // ❌ BAN for 5 mins after limit
-  await redis.set(banKey, "1", "EX", 300); // 300 sec = 5 mins
-  return NextResponse.json(
-    {
-      success: false,
-      error: "Too many attempts. You are blocked for 5 minutes.",
-    },
-    { status: 429 }
-  );
-}
+// if (!allowed) {
+//   // ❌ BAN for 5 mins after limit
+//   await redis.set(banKey, "1", "EX", 300); // 300 sec = 5 mins
+//   return NextResponse.json(
+//     {
+//       success: false,
+//       error: "Too many attempts. You are blocked for 5 minutes.",
+//     },
+//     { status: 429 }
+//   );
+// }
 // --------------------------------------------------------------
 
     console.log('🔐 Login attempt started...');

@@ -2,17 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { sendMail } from '@/lib/mailService';
 import { rateLimit } from "@/lib/rateLimit";
+import { getClientIP, rateLimitMulti } from "@/lib/rateLimit";
 
 //  Rate limiting storage
-const submissionCounts = new Map<string, { count: number; lastSubmission: number }>();
+
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIP(request);
     const body = await request.json();
     const { name, email, phone, subject, message, type, website } = body; // Added website for honeypot
-    const clientIP = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
 
-    console.log('🔍 Contact form submission:', { name, email, subject, clientIP });
+
+    console.log('🔍 Contact form submission:', { name, email, subject, ip });
 
     //  1. HONEYPOT CHECK - Agar website field bhara hai toh spam hai
     if (website && website !== '') {
@@ -24,14 +26,32 @@ export async function POST(request: NextRequest) {
     }
 
 //  Global Rate Limiting - ADNAN
-const allowed = await rateLimit(clientIP, 5, 60 * 60); // 5 req/hour
 
-if (!allowed) {
+// IP identity — missing to reject (no "unknown")
+
+if (!ip) {
   return NextResponse.json(
-    { success: false, error: "Too many submissions. Please try again later." },
-    { status: 429 }
+    { success: false, error: "Unable to identify client." },
+    { status: 400 }
   );
 }
+
+// Rate limit: IP + email (har ek alag bucket)
+const rl = await rateLimitMulti(
+  [
+    { name: "contact:ip", value: ip },
+    { name: "contact:email", value: email?.toLowerCase()?.trim() },
+  ],
+  5,
+  60 * 60
+);
+if (!rl.allowed) {
+  return NextResponse.json(
+    { success: false, error: "Too many submissions. Please try again later." },
+    { status: 429, headers: { "Retry-After": String(rl.retryAfter) } }
+  );
+}
+
     //  3. BASIC VALIDATION
     if (!name || !email || !subject || !message) {
       return NextResponse.json(
@@ -73,7 +93,7 @@ if (!allowed) {
         name, email, phone, subject, message, type, status, ip_address
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *`,
-      [name, email, phone || null, subject, message, type || 'general', 'new', clientIP]
+      [name, email, phone || null, subject, message, type || 'general', 'new', ip]
     );
 
     const contactMessage = contactResult.rows[0];

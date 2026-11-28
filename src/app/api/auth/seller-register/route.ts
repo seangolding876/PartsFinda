@@ -47,32 +47,32 @@ export async function POST(request: NextRequest) {
 const email = body.email?.toLowerCase();
 const phone = body.phone;
 
-// IP limit
-const ipAllowed = await rateLimit(`sellerReg:ip:${ip}`, 5, 60 * 60);
-if (!ipAllowed) {
-  return NextResponse.json(
-    { success: true, message: "Registration submitted successfully. Please check your email." },
-    { status: 200 }
-  );
-}
+// // IP limit
+// const ipAllowed = await rateLimit(`sellerReg:ip:${ip}`, 5, 60 * 60);
+// if (!ipAllowed) {
+//   return NextResponse.json(
+//     { success: true, message: "Registration submitted successfully. Please check your email." },
+//     { status: 200 }
+//   );
+// }
 
-// Email limit
-const emailAllowed = await rateLimit(`sellerReg:email:${email}`, 2, 60 * 60);
-if (!emailAllowed) {
-  return NextResponse.json(
-    { success: true, message: "Registration submitted successfully. Please check your email." },
-    { status: 200 }
-  );
-}
+// // Email limit
+// const emailAllowed = await rateLimit(`sellerReg:email:${email}`, 2, 60 * 60);
+// if (!emailAllowed) {
+//   return NextResponse.json(
+//     { success: true, message: "Registration submitted successfully. Please check your email." },
+//     { status: 200 }
+//   );
+// }
 
-// Phone limit
-const phoneAllowed = await rateLimit(`sellerReg:phone:${phone}`, 3, 60 * 60);
-if (!phoneAllowed) {
-  return NextResponse.json(
-    { success: true, message: "Registration submitted successfully. Please check your email." },
-    { status: 200 }
-  );
-}
+// // Phone limit
+// const phoneAllowed = await rateLimit(`sellerReg:phone:${phone}`, 3, 60 * 60);
+// if (!phoneAllowed) {
+//   return NextResponse.json(
+//     { success: true, message: "Registration submitted successfully. Please check your email." },
+//     { status: 200 }
+//   );
+// }
     
     console.log('📝 Seller registration request received');
     console.log('Received data:', {

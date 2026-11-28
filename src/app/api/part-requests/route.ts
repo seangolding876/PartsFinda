@@ -231,15 +231,15 @@ export async function POST(request: NextRequest) {
     console.log('📦 Received part request data:', { userId, ...body });
 
 
-    //  Global Rate Limiting - ADNAN
-    const allowed = await rateLimit(clientIP, 5, 60 * 60); // 5 req/hour
+    // //  Global Rate Limiting - ADNAN
+    // const allowed = await rateLimit(clientIP, 5, 60 * 60); // 5 req/hour
     
-    if (!allowed) {
-      return NextResponse.json(
-        { success: false, error: "Too many submissions. Please try again later." },
-        { status: 429 }
-      );
-    }
+    // if (!allowed) {
+    //   return NextResponse.json(
+    //     { success: false, error: "Too many submissions. Please try again later." },
+    //     { status: 429 }
+    //   );
+    // }
 
     // Required fields validation
     const requiredFields = ['partName', 'makeId', 'modelId', 'vehicleYear', 'description', 'parish', 'condition', 'urgency'];

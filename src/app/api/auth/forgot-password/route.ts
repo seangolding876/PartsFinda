@@ -20,21 +20,21 @@ export async function POST(request: NextRequest) {
       request.headers.get("x-real-ip") ||
       "unknown";
 
-    const ipAllowed = await rateLimit(`fp:ip:${ip}`, 5, 60 * 60);
-    if (!ipAllowed) {
-      return NextResponse.json(
-        { success: true, message: "If an account exists, reset instructions were sent." },
-        { status: 200 }
-      );
-    }
+    // const ipAllowed = await rateLimit(`fp:ip:${ip}`, 5, 60 * 60);
+    // if (!ipAllowed) {
+    //   return NextResponse.json(
+    //     { success: true, message: "If an account exists, reset instructions were sent." },
+    //     { status: 200 }
+    //   );
+    // }
 
-    const emailAllowed = await rateLimit(`fp:email:${email.toLowerCase()}`, 2, 60 * 60);
-    if (!emailAllowed) {
-      return NextResponse.json(
-        { success: true, message: "If an account exists, reset instructions were sent." },
-        { status: 200 }
-      );
-    }
+    // const emailAllowed = await rateLimit(`fp:email:${email.toLowerCase()}`, 2, 60 * 60);
+    // if (!emailAllowed) {
+    //   return NextResponse.json(
+    //     { success: true, message: "If an account exists, reset instructions were sent." },
+    //     { status: 200 }
+    //   );
+    // }
 
     // Check if user exists
     const userResult = await query(
