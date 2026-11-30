@@ -57,10 +57,10 @@ export default function BuyerWelcomePage() {
       buttonText: "Resend Email"
     },
     {
-      title: "Browse Parts",
-      description: "Start searching for auto parts now",
-      link: "/parts",
-      buttonText: "Start Shopping"
+      title: "Request Parts",
+      description: "Request the auto parts you need",
+      link: "/request-part",
+      buttonText: "Request Parts"
     }
   ];
 
