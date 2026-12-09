@@ -129,7 +129,7 @@ export default function HomePage() {
                   <li key={t} className="flex gap-2"><Check className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />{t}</li>
                 ))}
               </ul>
-              <Link href="/auth/register?role=seller" className="inline-flex items-center gap-2 bg-green-700 hover:bg-green-800 text-white px-6 py-3 rounded-lg font-semibold">Become a seller <ArrowRight className="w-4 h-4" /></Link>
+              <Link href="/auth/seller-register" className="inline-flex items-center gap-2 bg-green-700 hover:bg-green-800 text-white px-6 py-3 rounded-lg font-semibold">Become a seller <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </div>
         </div>
