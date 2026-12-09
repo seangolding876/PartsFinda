@@ -1,506 +1,234 @@
 'use client'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { ChevronRight, Phone, Check, Truck, Shield, Clock, Search, FileText, Camera, MessageSquare, Car, Wrench, Star, MapPin, Mail, ArrowRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { Search, MessageSquare, Check, Lock, Bell, Store, ShoppingCart, FileText, ArrowRight, Mail, Phone, MapPin } from 'lucide-react'
 import { vehicleMakes, getModelsForMake, getYearRange } from '@/lib/vehicleData'
+
+const inputCls = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white'
 
 export default function HomePage() {
   const router = useRouter()
-  const [vehicleData, setVehicleData] = useState({
-    make: '',
-    model: '',
-    year: '',
-    partName: '',
-    oemNumber: '',
-    parish: '',
-    notes: ''
-  })
-  const [availableModels, setAvailableModels] = useState<string[]>([])
+  const [v, setV] = useState({ make: '', model: '', year: '', partName: '' })
+  const [models, setModels] = useState<string[]>([])
 
   useEffect(() => {
-    if (vehicleData.make) {
-      const models = getModelsForMake(vehicleData.make)
-      setAvailableModels(models)
-    } else {
-      setAvailableModels([])
-    }
-  }, [vehicleData.make])
+    setModels(v.make ? getModelsForMake(v.make) : [])
+  }, [v.make])
 
-  const handleMakeChange = (make: string) => {
-    setVehicleData({ ...vehicleData, make, model: '' })
+  const goRequest = () => {
+    const p = new URLSearchParams()
+    if (v.make) p.append('make', v.make)
+    if (v.model) p.append('model', v.model)
+    if (v.year) p.append('year', v.year)
+    if (v.partName) p.append('search', v.partName)
+    router.push(`/request-part?${p.toString()}`)
   }
-
-  const handleRequestPart = () => {
-    // Redirect to request part page with pre-filled vehicle data
-    const params = new URLSearchParams()
-    if (vehicleData.make) params.append('make', vehicleData.make)
-    if (vehicleData.model) params.append('model', vehicleData.model)
-    if (vehicleData.year) params.append('year', vehicleData.year)
-    if (vehicleData.partName) params.append('search', vehicleData.partName)
-
-    router.push(`/request-part?${params.toString()}`)
-  }
-
-
-
-  const years = getYearRange()
-  const jamaicaParishes = [
-    'Kingston', 'St. Andrew', 'St. Thomas', 'Portland', 'St. Mary',
-    'St. Ann', 'Trelawny', 'St. James', 'Hanover', 'Westmoreland',
-    'St. Elizabeth', 'Manchester', 'Clarendon', 'St. Catherine'
-  ]
 
   const popularParts = [
-    {
-      name: 'Brake Pads',
-      price: 'J$8,500',
-      image: '/images/brake-pad.jpg'
-    },
-    {
-      name: 'Oil Filter',
-      price: 'J$2,200',
-          image: '/images/oil-filter.jpg'
-    },
-    {
-      name: 'Spark Plugs',
-      price: 'J$1,800',
-      image: '/images/spark-plugs.jpg'
-    },
-    {
-      name: 'Air Filter',
-      price: 'J$3,500',
-      image: '/images/air-filter.jpg'
-    },
-    {
-      name: 'Transmission Fluid',
-      price: 'J$4,200',
-       image: '/images/transmission-fluid.jpg'
-    },
-    {
-      name: 'Battery',
-      price: 'J$12,500',
-      image: '/images/batteries.jpg'
-    },
-    {
-      name: 'Radiator',
-      price: 'J$15,800',
-        image: '/images/radiators.jpg'
-    },
-    {
-      name: 'Alternator',
-      price: 'J$18,500',
-      image: '/images/alternators.jpg'
-    }
+    { name: 'Brake Pads', price: 'J$8,500', image: '/images/brake-pad.jpg' },
+    { name: 'Oil Filter', price: 'J$2,200', image: '/images/oil-filter.jpg' },
+    { name: 'Spark Plugs', price: 'J$1,800', image: '/images/spark-plugs.jpg' },
+    { name: 'Air Filter', price: 'J$3,500', image: '/images/air-filter.jpg' },
+    { name: 'Battery', price: 'J$12,500', image: '/images/batteries.jpg' },
+    { name: 'Radiator', price: 'J$15,800', image: '/images/radiators.jpg' },
+    { name: 'Alternator', price: 'J$18,500', image: '/images/alternators.jpg' },
+    { name: 'Transmission Fluid', price: 'J$4,200', image: '/images/transmission-fluid.jpg' },
   ]
 
-  const suppliers = [
-    {
-      name: 'Kingston Auto Parts',
-      location: 'Kingston',
-      rating: 4.8,
-      reviews: '50+ reviews',
-      image: '/images/king-auto.jpg',
-      specialties: ['Engine Parts', 'Brake Systems', 'Electrical']
-    },
-    {
-      name: 'Spanish Town Motors',
-      location: 'Spanish Town',
-      rating: 4.9,
-      reviews: '50+ reviews',
-         image: '/images/spinash-motors.jpg',
-      specialties: ['Transmission', 'Suspension', 'Body Parts']
-    },
-    {
-      name: 'Montego Bay Auto',
-      location: 'Montego Bay',
-      rating: 4.7,
-      reviews: '50+ reviews',
-         image: '/images/mangeto-go.jpg',
-      specialties: ['Japanese Cars', 'European Cars', 'Filters']
-    }
+  const faqs = [
+    ['Does it cost anything to post a request?', 'No. Posting a request and receiving quotes is free for buyers.'],
+    ['Who can see my phone number and email?', 'Nobody until you accept a quote. Sellers only see your name and what you need. Once you accept, you and that seller can chat and share details.'],
+    ['Am I forced to buy from the first seller?', 'No. Wait for as many quotes as you like, compare, and accept only the one you want. A request stays open for 30 days.'],
+    ['What happens to the other sellers when I accept?', 'Their quotes are closed automatically and the request is marked fulfilled.'],
+    ['I own a parts shop. How do I start?', 'Create a seller account. New requests from buyers appear in your dashboard and you reply with a price.'],
   ]
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-10 w-32 h-32 bg-blue-300 rounded-full"></div>
-          <div className="absolute top-40 right-20 w-24 h-24 bg-blue-400 rounded-full"></div>
-          <div className="absolute bottom-20 left-1/4 w-16 h-16 bg-blue-200 rounded-full"></div>
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 py-16">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left Side - Content */}
-            <div className="text-white">
-              <div className="inline-flex items-center gap-2 bg-yellow-500 text-black px-4 py-2 rounded-full text-sm font-semibold mb-6">
-                <Star className="w-4 h-4" />
-                Jamaica's #1 Parts Platform
-              </div>
-
-              <h1 className="text-5xl lg:text-6xl font-bold mb-4 leading-tight">
-                Find Car Parts<br />
-                <span className="text-yellow-400">Fast & Easy</span>
-              </h1>
-
-              <p className="text-xl text-blue-100 mb-8 leading-relaxed">
-                Connect with trusted local suppliers. Get competitive quotes.
-                Complete your purchase with confidence in Jamaica.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4">
-                <button
-                  onClick={handleRequestPart}
-                  className="bg-yellow-500 hover:bg-yellow-400 text-black px-8 py-4 rounded-lg font-bold text-lg transition-colors flex items-center justify-center gap-2"
-                >
-                  <Search className="w-5 h-5" />
-                  Request Parts Now
-                </button>
-              </div>
+    <div className="min-h-screen bg-white text-gray-800">
+      {/* HERO: what the site is, in one sentence + two clear doors */}
+      <section className="bg-blue-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 py-16 grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h1 className="text-4xl lg:text-5xl font-bold leading-tight mb-5">
+              Tell us the part you need.<br />
+              <span className="text-yellow-400">Jamaican sellers send you their price.</span>
+            </h1>
+            <p className="text-lg text-blue-100 mb-8 max-w-xl">
+              PartsFinda is a marketplace for car parts. Buyers post one request, sellers compete with quotes,
+              and you chat with the seller you pick.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-4 max-w-xl">
+              <Link href="#request" className="bg-yellow-400 hover:bg-yellow-300 text-black rounded-xl p-5 transition-colors">
+                <ShoppingCart className="w-6 h-6 mb-2" />
+                <div className="font-bold text-lg">I need a part</div>
+                <div className="text-sm text-black/70">Post a request, get quotes</div>
+              </Link>
+              <Link href="/auth/seller-register" className="bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl p-5 transition-colors">
+                <Store className="w-6 h-6 mb-2" />
+                <div className="font-bold text-lg">I sell parts</div>
+                <div className="text-sm text-blue-100">Receive requests, send quotes</div>
+              </Link>
             </div>
-
-            {/* Right Side - Car Parts Image */}
-            <div className="relative">
-              <div className="bg-gradient-to-br from-cyan-300 to-cyan-500 rounded-3xl p-8 transform rotate-3 hover:rotate-0 transition-transform duration-500">
-                <img
-                  src="/images/hero-image.jpg"
-                  alt="Car Parts"
-                  className="w-full h-auto object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Stats Section */}
-      <div className="bg-gray-50 py-16">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Search className="w-8 h-8 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-800 mb-2">2,500+</div>
-              <div className="text-gray-600">Parts Requested</div>
-            </div>
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Shield className="w-8 h-8 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-800 mb-2">150+</div>
-              <div className="text-gray-600">Verified Suppliers</div>
-            </div>
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Check className="w-8 h-8 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-800 mb-2">98%</div>
-              <div className="text-gray-600">Success Rate</div>
-            </div>
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Clock className="w-8 h-8 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-800 mb-2">24/7</div>
-              <div className="text-gray-600">Platform Available</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* How It Works */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">How PartsFinda Works</h2>
-            <p className="text-xl text-gray-600">Get your car parts in 4 simple steps</p>
+            <p className="text-sm text-blue-200 mt-5">
+              New here? <Link href="/how-it-works" className="underline font-semibold">See how it works in 2 minutes</Link>
+            </p>
           </div>
 
-          <div className="grid md:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-                <span className="text-2xl font-bold text-green-600">1</span>
+          {/* Mini product demo: request -> quotes -> chat */}
+          <div className="bg-white text-gray-800 rounded-2xl shadow-2xl p-5 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="bg-blue-100 text-blue-700 rounded-lg p-2"><FileText className="w-5 h-5" /></div>
+              <div>
+                <div className="text-xs text-gray-500">Buyer's request</div>
+                <div className="font-bold">Wing mirror, Honda Civic 2012</div>
+                <div className="text-sm text-gray-500">Kingston, used is fine</div>
               </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Submit Request</h3>
-              <p className="text-gray-600">Upload photo or describe the part you need</p>
             </div>
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-                <span className="text-2xl font-bold text-green-600">2</span>
+            <div className="text-xs font-semibold text-gray-500">3 quotes received</div>
+            {[['Kingston Auto Parts', 'J$7,500', 'In stock'], ['Spanish Town Motors', 'J$6,800', 'In stock'], ['Montego Bay Auto', 'J$9,200', '2 days']].map(([n, p, a], i) => (
+              <div key={n} className={`flex items-center justify-between rounded-lg border p-3 ${i === 1 ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}>
+                <div>
+                  <div className="font-semibold text-sm">{n}</div>
+                  <div className="text-xs text-gray-500">{a}</div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="font-bold">{p}</div>
+                  {i === 1 && <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1"><Check className="w-3 h-3" />Accepted</span>}
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Get Quotes</h3>
-              <p className="text-gray-600">Suppliers respond with prices and availability</p>
-            </div>
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-                <span className="text-2xl font-bold text-green-600">3</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Choose Best</h3>
-              <p className="text-gray-600">Compare offers and select your preferred supplier</p>
-            </div>
-            <div className="text-center">
-              <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-                <span className="text-2xl font-bold text-green-600">4</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Complete Deal</h3>
-              <p className="text-gray-600">Connect directly with supplier to finalize purchase</p>
+            ))}
+            <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 rounded-lg p-3">
+              <MessageSquare className="w-4 h-4" /> Chat opens with the seller you accept
             </div>
           </div>
         </div>
       </section>
 
-      {/* Request Form Section */}
+      {/* BUYER vs SELLER */}
+      <section className="py-16">
+        <div className="max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-2">Two sides, one marketplace</h2>
+          <p className="text-center text-gray-600 mb-10">Everyone on PartsFinda is either a buyer or a seller.</p>
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="rounded-2xl border-2 border-blue-200 p-8">
+              <div className="flex items-center gap-3 mb-4"><ShoppingCart className="w-7 h-7 text-blue-700" /><h3 className="text-2xl font-bold text-blue-900">Buyer</h3></div>
+              <p className="mb-4 text-gray-600">You need a part for your car. You do not have to call around.</p>
+              <ul className="space-y-2 mb-6">
+                {['Post a request with your car and the part', 'Sellers are notified and send you prices', 'Compare quotes and accept the best one', 'Chat with that seller and arrange pickup or delivery'].map(t => (
+                  <li key={t} className="flex gap-2"><Check className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />{t}</li>
+                ))}
+              </ul>
+              <Link href="#request" className="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white px-6 py-3 rounded-lg font-semibold">Request a part <ArrowRight className="w-4 h-4" /></Link>
+            </div>
+            <div className="rounded-2xl border-2 border-green-200 p-8">
+              <div className="flex items-center gap-3 mb-4"><Store className="w-7 h-7 text-green-700" /><h3 className="text-2xl font-bold text-green-900">Seller</h3></div>
+              <p className="mb-4 text-gray-600">You sell car parts. Buyers come to you with exactly what they want.</p>
+              <ul className="space-y-2 mb-6">
+                {['Get notified when a buyer posts a request', 'Reply with your price, stock and delivery time', 'Skip requests you cannot fill', 'If you are accepted, chat and close the deal'].map(t => (
+                  <li key={t} className="flex gap-2"><Check className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />{t}</li>
+                ))}
+              </ul>
+              <Link href="/auth/register?role=seller" className="inline-flex items-center gap-2 bg-green-700 hover:bg-green-800 text-white px-6 py-3 rounded-lg font-semibold">Become a seller <ArrowRight className="w-4 h-4" /></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* STEPS */}
       <section className="py-16 bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">Request Your Car Part</h2>
-            <p className="text-xl text-gray-600">Get started in minutes with our easy request form</p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-xl p-8">
-            <div className="flex items-center gap-3 mb-8">
-              <Car className="w-8 h-8 text-blue-600" />
-              <h3 className="text-2xl font-bold text-gray-800">Create Parts Request</h3>
-            </div>
-
-            <div className="space-y-6">
-              {/* Vehicle Information */}
-              <div>
-                <h4 className="text-lg font-semibold text-gray-800 mb-4">Vehicle Information *</h4>
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Make *</label>
-                    <select
-                      value={vehicleData.make}
-                      onChange={(e) => handleMakeChange(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      <option value="">Select a make...</option>
-                      {vehicleMakes.map(make => (
-                        <option key={make} value={make}>{make}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Model</label>
-                    <select
-                      value={vehicleData.model}
-                      onChange={(e) => setVehicleData({...vehicleData, model: e.target.value})}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      disabled={!vehicleData.make}
-                    >
-                      <option value="">Select a model...</option>
-                      {availableModels.map(model => (
-                        <option key={model} value={model}>{model}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Year</label>
-                    <select
-                      value={vehicleData.year}
-                      onChange={(e) => setVehicleData({...vehicleData, year: e.target.value})}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      <option value="">Select year...</option>
-                      {years.map(year => (
-                        <option key={year} value={year}>{year}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Part Information */}
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Part Name *</label>
-                  <input
-                    type="text"
-                    value={vehicleData.partName}
-                    onChange={(e) => setVehicleData({...vehicleData, partName: e.target.value})}
-                    placeholder="Brake Pads"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Parish *</label>
-                  <select
-                    value={vehicleData.parish}
-                    onChange={(e) => setVehicleData({...vehicleData, parish: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="">Select parish</option>
-                    {jamaicaParishes.map(parish => (
-                      <option key={parish} value={parish}>{parish}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">OEM Number</label>
-                <input
-                  type="text"
-                  value={vehicleData.oemNumber}
-                  onChange={(e) => setVehicleData({...vehicleData, oemNumber: e.target.value})}
-                  placeholder="45022-SDA-A00"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-                <textarea
-                  value={vehicleData.notes}
-                  onChange={(e) => setVehicleData({...vehicleData, notes: e.target.value})}
-                  placeholder="Additional requirements..."
-                  rows={4}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              {/* Sign In Required */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
-                <FileText className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-                <h4 className="text-lg font-semibold text-blue-800 mb-2">Sign in required to submit requests</h4>
-                <p className="text-blue-700 mb-4">Create an account or sign in to get quotes from suppliers</p>
-                <Link
-                  href="/auth/login"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors inline-flex items-center gap-2"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                  Sign In to Submit Request
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Popular Parts */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">Most Requested Parts</h2>
-            <p className="text-xl text-gray-600">Popular car parts in Jamaica with average prices</p>
-          </div>
-
+        <div className="max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-10">How a deal happens</h2>
           <div className="grid md:grid-cols-4 gap-6">
-            {popularParts.map((part) => (
-              <div key={part.name} className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow">
-                <div className="w-full h-44 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 rounded-md mb-4 p-3">
-  <img
-    src={part.image}
-    alt={part.name}
-    className="max-w-full max-h-full object-contain transition-transform duration-300 hover:scale-105"
-  />
-</div>
-                <h3 className="font-bold text-lg text-gray-800 mb-2">{part.name}</h3>
-                <div className="text-2xl font-bold text-green-600 mb-1">{part.price}</div>
-                <div className="text-sm text-gray-500">Average price</div>
+            {[
+              [FileText, 'Buyer posts a request', 'Car make, model, year and the part needed.'],
+              [Bell, 'Sellers get notified', 'Every verified seller is alerted about the new request.'],
+              [Search, 'Sellers send quotes', 'Price, availability and delivery time, side by side.'],
+              [MessageSquare, 'Accept and chat', 'Accept one quote. A private chat opens with that seller.'],
+            ].map(([Icon, title, text]: any, i) => (
+              <div key={title} className="bg-white rounded-xl p-6 border border-gray-200">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">{i + 1}</span>
+                  <Icon className="w-5 h-5 text-blue-700" />
+                </div>
+                <h3 className="font-bold mb-1">{title}</h3>
+                <p className="text-sm text-gray-600">{text}</p>
               </div>
             ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link href="/how-it-works" className="text-blue-700 font-semibold underline">Read the full guide for buyers and sellers</Link>
           </div>
         </div>
       </section>
 
-      {/* Verified Suppliers */}
+      {/* QUICK REQUEST */}
+      <section id="request" className="py-16">
+        <div className="max-w-3xl mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-2">Start your request</h2>
+          <p className="text-center text-gray-600 mb-8">Fill in what you know. You will add the rest on the next page.</p>
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8 space-y-4">
+            <div className="grid md:grid-cols-3 gap-4">
+              <select className={inputCls} value={v.make} onChange={e => setV({ ...v, make: e.target.value, model: '' })}>
+                <option value="">Make</option>
+                {vehicleMakes.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <select className={inputCls} value={v.model} disabled={!v.make} onChange={e => setV({ ...v, model: e.target.value })}>
+                <option value="">Model</option>
+                {models.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <select className={inputCls} value={v.year} onChange={e => setV({ ...v, year: e.target.value })}>
+                <option value="">Year</option>
+                {getYearRange().map(y => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
+            <input className={inputCls} placeholder="Part you need, e.g. wing mirror" value={v.partName} onChange={e => setV({ ...v, partName: e.target.value })} />
+            <button onClick={goRequest} className="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-lg font-bold text-lg">Continue to request</button>
+            <p className="flex items-center justify-center gap-2 text-sm text-gray-500"><Lock className="w-4 h-4" /> Your phone and email stay private until you accept a quote.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* PARTS */}
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">Our Verified Suppliers</h2>
-            <p className="text-xl text-gray-600">Trusted car parts suppliers across Jamaica</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {suppliers.map((supplier) => (
-              <div key={supplier.name} className="bg-white rounded-lg shadow-lg overflow-hidden">
-                <div className="relative">
-                  <img
-                    src={supplier.image}
-                    alt={supplier.name}
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
-                    <Check className="w-4 h-4" />
-                    Verified
-                  </div>
+          <h2 className="text-3xl font-bold text-center mb-2">Parts people ask for most</h2>
+          <p className="text-center text-gray-600 mb-10">Typical prices in Jamaica. Real quotes come from sellers.</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+            {popularParts.map(p => (
+              <button key={p.name} onClick={() => router.push(`/request-part?search=${encodeURIComponent(p.name)}`)} className="bg-white border border-gray-200 rounded-lg p-4 text-left hover:shadow-lg transition-shadow">
+                <div className="h-36 flex items-center justify-center bg-gray-50 rounded-md mb-3 p-2">
+                  <img src={p.image} alt={p.name} className="max-h-full max-w-full object-contain" />
                 </div>
-
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-800 mb-2">{supplier.name}</h3>
-
-                  <div className="flex items-center gap-2 text-gray-600 mb-3">
-                    <MapPin className="w-4 h-4" />
-                    <span>{supplier.location}</span>
-                  </div>
-
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="flex">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${
-                            i < Math.floor(supplier.rating)
-                              ? 'text-yellow-400 fill-current'
-                              : 'text-gray-300'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm text-gray-600">
-                      {supplier.rating} ({supplier.reviews})
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {supplier.specialties.map((specialty) => (
-                      <span
-                        key={specialty}
-                        className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
-                      >
-                        {specialty}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* <button className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition-colors">
-                    Contact Supplier
-                  </button> */}
-                </div>
-              </div>
+                <div className="font-bold">{p.name}</div>
+                <div className="text-green-600 font-bold">from {p.price}</div>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-
-      {/* Contact Section */}
-      <section className="py-16 bg-green-600">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-8">Get In Touch</h2>
+      {/* FAQ */}
+      <section className="py-16">
+        <div className="max-w-3xl mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-8">Common questions</h2>
+          <div className="space-y-3">
+            {faqs.map(([q, a]) => (
+              <details key={q} className="border border-gray-200 rounded-lg p-4 group">
+                <summary className="font-semibold cursor-pointer">{q}</summary>
+                <p className="text-gray-600 mt-2">{a}</p>
+              </details>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <div className="grid md:grid-cols-3 gap-8 text-center">
-            <div className="text-white">
-              <Mail className="w-12 h-12 mx-auto mb-4" />
-              <div className="text-xl font-semibold">info@partsfinda.com</div>
-            </div>
-            <div className="text-white">
-              <Phone className="w-12 h-12 mx-auto mb-4" />
-              <div className="text-xl font-semibold">1-876-393-9151</div>
-            </div>
-            <div className="text-white">
-              <MapPin className="w-12 h-12 mx-auto mb-4" />
-              <div className="text-xl font-semibold">Kingston, Jamaica</div>
-            </div>
-          </div>
+      {/* CONTACT */}
+      <section className="py-12 bg-blue-900 text-white">
+        <div className="max-w-5xl mx-auto px-4 grid md:grid-cols-3 gap-6 text-center">
+          <div><Mail className="w-6 h-6 mx-auto mb-2" />info@partsfinda.com</div>
+          <div><Phone className="w-6 h-6 mx-auto mb-2" />1-876-393-9151</div>
+          <div><MapPin className="w-6 h-6 mx-auto mb-2" />Kingston, Jamaica</div>
         </div>
       </section>
     </div>
