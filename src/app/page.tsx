@@ -54,10 +54,12 @@ export default function HomePage() {
               Tell us the part you need.<br />
               <span className="text-yellow-400">Jamaican sellers send you their price.</span>
             </h1>
-            <p className="text-lg text-blue-100 mb-8 max-w-xl">
-              PartsFinda is a marketplace for car parts. Buyers post one request, sellers compete with quotes,
-              and you chat with the seller you pick.
-            </p>
+            
+<p className="text-lg text-blue-100 mb-8 max-w-xl">
+  PartsFinda is an online marketplace where drivers in Jamaica request car parts and get
+  quotes from sellers. You can sign in with Google to manage your requests.
+  PartsFinda does not offer AI image generation.
+</p>
             <div className="grid sm:grid-cols-2 gap-4 max-w-xl">
               <Link href="#request" className="bg-yellow-400 hover:bg-yellow-300 text-black rounded-xl p-5 transition-colors">
                 <ShoppingCart className="w-6 h-6 mb-2" />

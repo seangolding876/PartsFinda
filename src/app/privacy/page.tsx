@@ -4,7 +4,7 @@ export default function PrivacyPage() {
       <div className="max-w-4xl mx-auto px-4">
         <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
         <div className="bg-white rounded-lg shadow p-8 space-y-6">
-          <p className="text-gray-600">Last Updated: January 1, 2024</p>
+          <p className="text-gray-600">Last Updated: December 23, 2026</p>
 
           <section>
             <h2 className="text-2xl font-bold mb-4">1. Introduction</h2>
@@ -50,6 +50,17 @@ export default function PrivacyPage() {
               <li>Send marketing communications (with your consent)</li>
             </ul>
           </section>
+
+          <section>
+  <h2 className="text-2xl font-bold mb-4">Sign in with Google</h2>
+  <p className="text-gray-700">
+    If you sign in with Google, we receive your name, email address and profile picture.
+    We use them only to create and manage your PartsFinda account. We do not sell this data
+    or use it for advertising. We share it only with service providers that help us run
+    PartsFinda, or when the law requires it. You can ask us to delete it at
+    support@partsfinda.com.
+  </p>
+</section>
 
           <section>
             <h2 className="text-2xl font-bold mb-4">4. Information Sharing</h2>
