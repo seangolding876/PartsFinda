@@ -12,11 +12,7 @@ export async function verifyCaptcha(token?: string): Promise<boolean> {
     });
     const data = await res.json();
     console.log('Captcha result:', data);
-
-    if (data.success !== true) return false;
-    if (typeof data.score === 'number' && data.score < 0.5) return false;
-    if (data.action && data.action !== 'contact') return false;
-    return true;
+    return data.success === true;
   } catch (error) {
     console.error('Captcha verify error:', error);
     return false;
