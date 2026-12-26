@@ -102,6 +102,19 @@ if (isBanned) {
 
     const dbUser = userResult.rows[0];
     console.log(' User found with ID:', dbUser.id); // ID yahan available hai
+
+
+    if (!dbUser.password) {
+  console.log('❌ Google-only user tried password login');
+  return NextResponse.json(
+    {
+      success: false,
+      error: 'This account uses Google sign-in. Please use "Continue with Google".'
+    },
+    { status: 400 }
+  );
+}
+
     
     // Verify password for existing user
     console.log(' User found, verifying password...');
