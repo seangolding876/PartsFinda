@@ -3,6 +3,7 @@ export async function verifyCaptcha(token?: string): Promise<boolean> {
   if (!token || !secret) return false;
 
   try {
+    console.log('Verifying captcha with token:', secret, token);
     const res = await fetch('https://www.google.com/recaptcha/api/siteverify', {
       method: 'POST',
       body: new URLSearchParams({ secret, response: token }),
