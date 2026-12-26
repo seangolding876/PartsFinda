@@ -1,15 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 type GoogleRecaptcha = {
   ready: (callback: () => void) => void;
-  reset: (widgetId: number) => void;
-  render: (
-    container: HTMLElement,
-    options: { sitekey: string; callback: (token: string) => void; 'expired-callback': () => void }
-  ) => number;
+  execute: (sitekey: string, options?: { action?: string }) => Promise<string>;
 };
 
 declare global {
@@ -26,7 +22,7 @@ function loadRecaptchaScript(): Promise<void> {
 
   recaptchaScriptPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+    script.src = 'https://www.google.com/recaptcha/api.js';
     script.async = true;
     script.defer = true;
     script.onload = () => window.grecaptcha ? resolve() : reject(new Error('reCAPTCHA failed to load'));
@@ -55,35 +51,12 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [captcha, setCaptcha] = useState<string | null>(null);
-  const captchaContainerRef = useRef<HTMLDivElement>(null);
-  const captchaWidgetId = useRef<number | null>(null);
 
   useEffect(() => {
-    const sitekey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-    if (!sitekey || submitted) return;
-
-    let active = true;
-    loadRecaptchaScript()
-      .then(() => {
-        window.grecaptcha?.ready(() => {
-          if (active && captchaContainerRef.current && captchaWidgetId.current === null) {
-            captchaWidgetId.current = window.grecaptcha!.render(captchaContainerRef.current, {
-              sitekey,
-              callback: setCaptcha,
-              'expired-callback': () => setCaptcha(null),
-            });
-          }
-        });
-      })
-      .catch(() => setError('Unable to load reCAPTCHA. Please refresh the page and try again.'));
-
-    return () => {
-      active = false;
-      captchaWidgetId.current = null;
-      setCaptcha(null);
-    };
-  }, [submitted]);
+    loadRecaptchaScript().catch(() =>
+      setError('Unable to load reCAPTCHA. Please refresh the page and try again.')
+    );
+  }, []);
 
   // Client-side suspicious content detection
   const isSuspiciousContent = (text: string): boolean => {
@@ -106,17 +79,29 @@ export default function ContactPage() {
       setError('Invalid content detected in form fields.');
       return;
     }
-    if (!captcha) {
-      setError('Please tick "I\'m not a robot".');
+
+    const sitekey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+    if (!sitekey || !window.grecaptcha) {
+      setError('Captcha not ready. Please refresh and try again.');
       return;
     }
 
     setIsLoading(true);
     try {
+      // v3 token submit ke waqt generate hota hai
+      const captchaToken = await new Promise<string>((resolve, reject) => {
+        window.grecaptcha!.ready(() => {
+          window.grecaptcha!
+            .execute(sitekey, { action: 'contact' })
+            .then(resolve)
+            .catch(reject);
+        });
+      });
+
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, captchaToken: captcha }),
+        body: JSON.stringify({ ...formData, captchaToken }),
       });
       const result = await response.json();
 
@@ -131,10 +116,6 @@ export default function ContactPage() {
       setError(err.message || 'Failed to send message. Please try again.');
     } finally {
       setIsLoading(false);
-      setCaptcha(null);
-      if (captchaWidgetId.current !== null) {
-        window.grecaptcha?.reset(captchaWidgetId.current);
-      }
     }
   };
 
@@ -306,8 +287,6 @@ export default function ContactPage() {
                   placeholder="Tell us how we can help you..."
                   value={formData.message} onChange={handleChange} className={inputCls} />
               </div>
-
-              <div ref={captchaContainerRef} />
 
               <button
                 type="submit"
