@@ -3,6 +3,7 @@ import { query } from '@/lib/db';
 import { sendMail } from '@/lib/mailService';
 import { rateLimit } from "@/lib/rateLimit";
 import { getClientIP, rateLimitMulti } from "@/lib/rateLimit";
+import { verifyCaptcha } from '@/lib/verifyCaptcha';
 
 //  Rate limiting storage
 
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
     const { name, email, phone, subject, message, type, website } = body; // Added website for honeypot
 
 
+    
     console.log('🔍 Contact form submission:', { name, email, subject, ip });
 
     //  1. HONEYPOT CHECK - Agar website field bhara hai toh spam hai
@@ -22,6 +24,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'Message sent successfully!' }, // Don't reveal it's spam
         { status: 200 }
+      );
+    }
+
+     if (!(await verifyCaptcha(body.captchaToken))) {
+      return NextResponse.json(
+        { success: false, error: 'Captcha verification failed. Please try again.' },
+        { status: 400 }
       );
     }
 
@@ -98,11 +107,9 @@ if (!rl.allowed) {
 
     const contactMessage = contactResult.rows[0];
 
-    //  8. Send confirmation email to user
-    await sendUserConfirmationEmail(name, email, subject, message, type);
-
-    //  9. Send notification email to admin
-    await sendAdminNotificationEmail(name, email, phone, subject, message, type);
+    const e = escapeHtml;
+    await sendUserConfirmationEmail(e(name), email, e(subject), e(message), e(type));
+    await sendAdminNotificationEmail(e(name), e(email), phone ? e(phone) : null, e(subject), e(message), e(type));
 
     console.log(' Contact form submitted successfully:', contactMessage.id);
 
@@ -637,4 +644,14 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
+
+}
+
+//  HTML escape (emails ke liye)
+function escapeHtml(s: string) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
