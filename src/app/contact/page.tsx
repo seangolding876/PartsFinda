@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
-import { console } from 'inspector/promises';
 
 type GoogleRecaptcha = {
   ready: (callback: () => void) => void;
@@ -62,7 +61,6 @@ export default function ContactPage() {
 
   useEffect(() => {
     const sitekey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-    console.log('reCAPTCHA site key:', sitekey);
     if (!sitekey || submitted) return;
 
     let active = true;
