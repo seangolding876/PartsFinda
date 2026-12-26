@@ -1,13 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
-import { ShoppingCart, Store, ArrowDown, Lightbulb, Mail } from 'lucide-react'
+import { ShoppingCart, Store, ArrowDown, Lightbulb, Mail, Play } from 'lucide-react'
 
 type Row = { label: string; value?: string; badge?: string }
 type Step = {
   title: string
-  you: string      // what YOU do
-  then: string     // what happens next
+  you: string
+  then: string
   screen: { heading: string; rows: Row[]; button?: string }
   tip?: string
 }
@@ -151,6 +151,25 @@ export default function HowItWorksPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-10">
+        {/* 🎬 Video tutorial */}
+        <section className="mb-10">
+          <div className="bg-black rounded-2xl overflow-hidden aspect-video shadow-lg">
+            <video
+              src="/videos/how-it-works.mp4"
+              poster="/videos/how-it-works-poster.jpg"
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full"
+            >
+              Your browser does not support video playback.
+            </video>
+          </div>
+          <p className="text-center text-sm text-gray-500 mt-3">
+            Watch the 60-second overview, or follow the steps below.
+          </p>
+        </section>
+
         <p className="text-center font-semibold mb-3">Choose your role to see your steps</p>
         <div className="grid grid-cols-2 gap-3 mb-10" role="tablist">
           <button role="tab" aria-selected={isBuyer} onClick={() => setRole('buyer')}

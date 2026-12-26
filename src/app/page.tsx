@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, MessageSquare, Check, Lock, Bell, Store, ShoppingCart, FileText, ArrowRight, Mail, Phone, MapPin } from 'lucide-react'
 import { vehicleMakes, getModelsForMake, getYearRange } from '@/lib/vehicleData'
+import OnboardingModal from '@/components/OnboardingModal';
 
 const inputCls = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white'
 
@@ -46,6 +47,10 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-800">
+        <div className="min-h-screen bg-white text-gray-800">
+    <OnboardingModal />   {/* ← ye add karo */}
+    
+
       {/* HERO: what the site is, in one sentence + two clear doors */}
       <section className="bg-blue-900 text-white">
         <div className="max-w-7xl mx-auto px-4 py-16 grid lg:grid-cols-2 gap-12 items-center">
@@ -234,5 +239,6 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+      </div>
   )
 }
